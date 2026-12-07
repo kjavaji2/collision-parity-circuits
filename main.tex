@@ -1,0 +1,197 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black]{hyperref}
+\hypersetup{pdftitle={Collision parity separates modular witness circuits in characteristic two and odd characteristic},pdfauthor={Karan Javaji}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\F}{\mathbb F}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\size}{\operatorname{size}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\urlstyle{same}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Collision parity separates modular witness circuits\\[3pt] in characteristic two and odd characteristic\par}
+\vspace{10pt}
+{\large Karan Javaji}\\[2pt]
+Independent researcher \enspace $\cdot$ \enspace \href{https://orcid.org/0009-0007-0694-5602}{ORCID 0009-0007-0694-5602}\\[3pt]
+7 December 2026 \enspace $\cdot$ \enspace Version 1.0.0\\
+\href{https://doi.org/10.5281/zenodo.24918115}{doi:10.5281/zenodo.24918115}
+\end{center}
+\begin{abstract}\noindent
+Let $K(x)$ count the unordered pairs of equal words in a binary list. Weis
+observed that testing $K(x)\equiv 0\pmod p$ admits linear-size witness-counting
+circuits modulo $p$. We fix the predicate at even $K$ and vary the field in
+which the verifier counts. On the list-distinctness encoding of $N$ input bits,
+the predicate has cost at most $40N$ modulo two and superlinear cost over
+each fixed finite field of odd characteristic. The proof turns one copy of a
+collision-parity network into a distinctness network by a signed sum over a
+guessed ordered list. We give the size accounting and a Lean formalization
+that imports the upstream many-list theorem. A separate calculation identifies
+exactly what proper marginals can conceal about shared Boolean wires.
+\end{abstract}
+\section{Predicate and circuit model}
+For $k\geq 1$, put $m_k=2^k$ and $N_k=2k\,m_k$. The input consists of
+$m_k$ words in $\{0,1\}^{2k}$. Define
+\[
+ K(x)=\#\{(i,j):i<j,\ x_i=x_j\},\qquad E_k(x)=\ind[K(x)\text{ is even}].
+\]
+For example, $(a,a,b,b)$ has two colliding pairs and is accepted.
+Distinctness rejects this input. Direct pairwise comparison decides $E_k$ in polynomial time.
+
+A Boolean verifier $C(x,u)$ has fan-in-two gates from the full binary basis,
+unrestricted fan-out and $h$ hidden Boolean inputs. Its charged size is
+$S=\size(C)+h$. In a field $F$ its output is $z(x)=\sum_{u\in\{0,1\}^h}
+\ind[C(x,u)]$ evaluated in $F$. Exact acceptance requires $z(x)=E_k(x)$.
+Nonzero acceptance requires $z(x)\ne 0$ exactly on the accepted inputs.
+
+\begin{theorem}\label{thm:sep}
+There are exact witness circuits over $\F_2$ of charged size at most $40N_k$.
+For every fixed finite field $F$ of odd characteristic and every real $c$,
+there is $k_0(F,c)$ such that every witness circuit for $E_k$ over $F$ has
+$S>cN_k$ for $k\geq k_0(F,c)$. The lower bound holds for both acceptance conventions.
+\end{theorem}
+\newpage
+\section{A signed reduction using one copy of the predicate}
+Let $w\ge1$, $m=2^w$ and $d=2w$. Write $D_w(x)$ for the indicator of
+distinctness of $m$ words of $d$ bits. Given $x$, guess a strictly increasing
+list $y_1<\cdots<y_m$ of $d$-bit words and a subset $A\subseteq[m]$.
+Construct $Q(x,y,A)$ with $2m$ words of $d+2$ bits. Its first $m$ words
+are the $x_i$ with the same two-bit data tag. In position $m+j$ put the
+tagged $y_j$ if $j\in A$, and otherwise use a dummy with a separate tag and
+a payload encoding $j-1$. All dummies are distinct. This is an instance of $E_{w+1}$.
+
+\begin{lemma}\label{lem:sum}
+For every $x$ there is an integer identity
+\[
+ \sum_{y_1<\cdots<y_m}\ \sum_{A\subseteq[m]}
+ (-1)^{|A|} E_{w+1}(Q(x,y,A))=2^{m-1}D_w(x).
+\]
+\end{lemma}
+\begin{proof}
+Fix $y$ and write $n_j=\#\{i:x_i=y_j\}$. The collision count in the query
+is $K(x)+\sum_{j\in A}n_j$. If some $n_j$ is even, toggle membership of
+$j$ in $A$. This pairs terms with equal oracle values and opposite signs.
+Otherwise all $m$ multiplicities are positive and their sum is at most $m$.
+Hence every $n_j$ equals one and $x$ is a permutation of $y$. This case occurs
+for exactly one increasing $y$ when $x$ is distinct. Here $K(x)=0$ and only
+even-cardinality subsets contribute, each with sign $+1$. There are $2^{m-1}$
+such subsets.
+\end{proof}
+For $m=2$ and distinct input $(a,b)$, the sorted candidate list contributes
+$1-0-0+1=2$. For input $(a,a)$, every candidate has an even multiplicity
+somewhere, so every inner sum vanishes. Over an odd field we can divide by
+$2^{m-1}$. In characteristic two the normalization fails.
+
+\subsection*{Why the sum has linear overhead}
+The sum ranges over exponentially many assignments. These are contracted
+hidden wires of one network. The network contains one copy of the circuit
+for $E_{w+1}$. An adjacent comparison chain checks the increasing guess.
+Bit tests enforce the query layout, and a unary factor at each selector
+supplies the sign. Guessing the ordered list avoids building a sorting circuit.
+For an exact parity verifier of charged size $S$, the formal inequality in
+\texttt{realizes\_of\_parity} produces a realization of $D_w$ of cost at most
+\[
+                     300N_w+6S+30.
+\]
+This includes the upstream exterior-bit charge. In particular, many possible
+witnesses do not require many copies of the parity verifier.
+
+\newpage
+\section{Proof of the circuit bounds}
+\emph{Lower bound.} The formal upstream result \texttt{BatchDescent.manyList}
+in OpenAI's November preprint~\cite{oai} gives, for each fixed finite field,
+a positive $\sigma$ and eventually a lower bound growing as $N_w w^\sigma$
+on the one-list realization cost. The many-list theorem permits taking a single
+list. If $S\le cN_{w+1}$ for arbitrarily large $w$, then
+$N_{w+1}\le4N_w$ and the preceding realization would have cost at most
+$(300+24c)N_w+30$ for $c\ge0$. This contradicts the upstream bound.
+The Boolean-circuit-to-network construction uses Weis's fan-in-two circuit
+model~\cite{weis}. For nonzero acceptance over a field of order $q$, the
+indicator of the accepted inputs is $z^{q-1}$. Use $q-1$ independent witness
+tuples on the same visible input and multiply their outputs. Copying the
+visible bits and replicating the network costs a constant factor for fixed
+$q$. The exact-acceptance lower bound therefore applies.
+
+\emph{Upper bound.} Guess two $k$-bit addresses $i,j$. Accept if
+$(i,j)=(0,0)$, or if $i<j$ and the selected rows are equal. The default witness
+and the ordered pairs are disjoint, so precisely $1+K(x)$ assignments accept.
+Its residue modulo two equals $E_k(x)$. Multiplexers select the two words.
+For $2^k$ rows of width $d$, the formal gate count is at most
+$12+12k+12\cdot2^k d$. Including the $2k$ address bits gives the asserted
+bound for $d=2k$. Weis explicitly described the same-modulus upper bound;
+the transfer above uses the fixed even-collision predicate over an odd field.
+
+\section{A separate test of summaries at shared wires}
+A boundary with $n$ Boolean wires has a field-valued table $L(x)$ of witness
+weights, indexed by $x\in\{0,1\}^n$. Hiding wire $i$ adds the two entries
+that differ only at $i$. Suppose $L$ and $R$ agree after hiding each single
+wire, with all remaining wires fixed. Put $a=L(0)-R(0)$. Then
+\[
+ L(x)-R(x)=(-1)^{|x|}a,\qquad
+ \sum_x (L(x)-R(x))T(x)=a\sum_x(-1)^{|x|}T(x)
+\]
+for every downstream table $T$. Indeed, hiding a wire forces the difference
+to change sign across that edge of the Boolean cube. A path from $0$ to $x$
+gives the first identity, and summation gives the second. The real-valued
+binary marginal kernel is classical~\cite{kahle}. The formulas also hold in
+characteristic two.
+
+For $T(x)=\ind[x=0]$, the right-hand alternating sum is one. In characteristic
+two, compare the point mass at the all-zero transcript with the verifier
+$C(x,b)=b\lor\ind[x=0]$, for one hidden bit $b$. The latter has two witnesses
+at zero and one elsewhere, so its difference from the deterministic table
+is the constant one modulo two. For $n\ge1$ all proper marginals agree,
+and $T$ distinguishes them. The compiled verifier has $5+2n$ gates.
+A detectable highest-order interaction can therefore occur at linear cost.
+
+\newpage
+\section{Formal statements and reproduction}
+\begin{tabular}{@{}p{.39\textwidth}p{.55\textwidth}@{}}
+\textbf{Lean file} & \textbf{What is checked}\\[4pt]
+\texttt{GroupedQuery.lean} & The integer signed sum, including its unique surviving candidate.\\[4pt]
+\texttt{FieldTransfer.lean} & The field sum over the actual circuit pins, its normalization and network cost.\\[4pt]
+\texttt{ParityUpper.lean} & The address verifier, its witness count and gate budget.\\[4pt]
+\texttt{ParitySeparation.lean} & The linear and superlinear bounds for the same predicate and input family.\\[4pt]
+\texttt{FieldSupport.lean} & The lower bound for nonzero acceptance.\\[4pt]
+\texttt{MarginalKernel.lean} and \texttt{SharedContinuation.lean} & Reconstruction at a pinned assignment and the effect of a downstream test.\\
+\end{tabular}
+
+The public release contains the original Lean modules, the target names and
+a rebuild script. It fetches the exact upstream revisions. The release
+verification used Lean 4.34.1, a fresh native kernel replay, and the independent
+\texttt{con-ron} verifier from Lean 4.35.0. The independent export contained
+all 31 named theorem bodies and 44,243 declarations including dependencies.
+The axiom reports for the named results and the imported many-list theorem use
+only propositional extensionality, classical choice and quotient soundness.
+The upstream theorem is imported with its proof. These checks establish
+the formal statements under their definitions. Scientific priority of the
+odd-field transfer remains open.
+
+\textbf{Availability.} \href{https://github.com/kjavaji2/collision-parity-circuits}{Source repository and replay instructions}.
+\href{https://doi.org/10.5281/zenodo.24918115}{Archived preprint and source snapshot}.
+The note is distributed under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0};
+the original proof and replay code are distributed under MIT.
+
+\textbf{Acknowledgments.} This work builds on OpenAI's formal list-distinctness
+theorem, Daniel Weis's circuit translation, and the Lean, Mathlib and circuit
+library contributors. An AI-assisted workflow was used to develop the reduction,
+write the formal proofs and draft the exposition.
+
+\begin{thebibliography}{9}\small
+\bibitem{oai} OpenAI. \emph{The matrix multiplication exponent is nine fourths}.
+Preprint, 24 November 2026, Theorem 2.2.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/LinearAlgebra/MatrixExponent/BatchDescent/Hard.lean}{Pinned Lean statement and proof}.
+\bibitem{weis} Daniel Weis. \emph{The list-distinctness theorem behind
+$\omega=9/4$ implies superlinear Boolean circuit lower bounds}.
+Preprint, November 2026.
+\href{https://github.com/danielweis/list-distinctness-circuits/tree/eea4c995b8693f510be51cb685765864863046fb}{Pinned manuscript and formalization}.
+\bibitem{kahle} Thomas Kahle. \emph{On Boundaries of Statistical Models}.
+Dissertation, Universit\"at Leipzig, 2010, Example 2.5.1.
+\href{https://ul.qucosa.de/api/qucosa%3A11003/attachment/ATT-0/}{Full text}.
+\end{thebibliography}
+\end{document}

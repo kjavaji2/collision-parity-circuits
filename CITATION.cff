@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "Please cite the archived preprint when referring to this result."
+title: "Collision parity separates modular witness circuits in characteristic two and odd characteristic"
+type: software
+authors:
+  - family-names: "Javaji"
+    given-names: "Karan"
+    orcid: "https://orcid.org/0009-0007-0694-5602"
+version: "1.0.0"
+date-released: "2026-12-07"
+repository-code: "https://github.com/kjavaji2/collision-parity-circuits"
+doi: "10.5281/zenodo.24918115"
+license: MIT
+preferred-citation:
+  type: report
+  title: "Collision parity separates modular witness circuits in characteristic two and odd characteristic"
+  authors:
+    - family-names: "Javaji"
+      given-names: "Karan"
+      orcid: "https://orcid.org/0009-0007-0694-5602"
+  year: 2026
+  doi: "10.5281/zenodo.24918115"
+  url: "https://doi.org/10.5281/zenodo.24918115"

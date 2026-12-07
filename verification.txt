@@ -1,0 +1,21 @@
+Collision parity / v1.0.0 / 7 December 2026
+
+Native source verification
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+replaying SharedContinuation with --fresh
+leanchecker --fresh -v SharedContinuation completed with exit code 0
+Lean kernel accepted 31 named theorems in a fresh environment (45506 declarations in their collected dependency closure).
+
+Independent verification
+con-ron from Lean 4.35.0
+con-ron: accepted 44243 declarations (--verified)
+All 31 requested theorem bodies occur in the checked export.
+The uncompressed historical NDJSON export is 469636753 bytes.
+SHA-256 of that export: c28be32c56e1cae00abafc7187261666815f4cd96f311455e8021828b4ccb6a0
+The release audit independently replayed the restored export with the official macOS arm64 con-ron binary.
+
+Source identity
+21 original modules match their native-verified inputs byte for byte.
+The fetched Weis CircuitLowerBound.lean is byte-identical to the 22nd checked module.
+SHA-256 of the fetched Weis file: 8e33c378d6225b76a414e06cd55e385f00b6b820f3d274f025557ff4403a427b
+See targets.txt and axioms.txt for the exact roots and axioms.
